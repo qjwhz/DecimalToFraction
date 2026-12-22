@@ -27,15 +27,14 @@ jobs:
           unzip -q DecimalToFraction-Android-Project.zip -d project
           PROJECT_DIR="$(dirname "$(find project -name settings.gradle.kts -print -quit)")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "项目目录：$PROJECT_DIR"
 
-      - name: Align JVM targets
+      - name: Fix Java and Kotlin versions
         run: |
-          cat >> "$PROJECT_DIR/app/build.gradle.kts" <<'EOF'
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$PROJECT_DIR/app/build.gradle.kts"
+          sed -i 's/VERSION_11/VERSION_17/g' "$PROJECT_DIR/app/build.gradle.kts"
 
-          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
-          }
+          cat >> "$PROJECT_DIR/app/build.gradle.kts" <<'EOF'
 
           tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
               compilerOptions {
@@ -43,6 +42,9 @@ jobs:
               }
           }
           EOF
+
+          echo "===== app/build.gradle.kts ====="
+          cat "$PROJECT_DIR/app/build.gradle.kts"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
